@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 
-st.title("🚗 Gari ki detail likho, price khud aa jayegi!")
+st.title("🚗 Input Car Detail, price will be Given Automatically!")
 
 # Data load karo
 url = "https://raw.githubusercontent.com/krishnaik06/Car-Price-Prediction/master/car%20data.csv"

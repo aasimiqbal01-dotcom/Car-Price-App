@@ -27,7 +27,7 @@ fuel = st.selectbox("Fuel Type", ['Petrol', 'Diesel', 'CNG'])
 seller = st.selectbox("Seller Type", ['Dealer', 'Individual'])
 trans = st.selectbox("Transmission", ['Manual', 'Automatic'])
 
-if st.button("Price Batao"):
+if st.button("Give Price"):
     # Input ko same format me badlo jaisa training me tha
     input_data = {'Year': year, 'Present_Price': present_price, 'Kms_Driven': kms, 'Owner': owner}
     for col in X.columns:

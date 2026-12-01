@@ -44,6 +44,6 @@ if st.button("Price Batao"):
     # Order sahi karo
     final_input = pd.DataFrame([input_data])[X.columns]
     price = model.predict(final_input)[0]
-    st.success(f"💰 Andaza Price: {price:.2f} Lakh Rupay")
+    st.success(f"💰 Predicted Price: {price:.2f} Lakh Rupay")
     st.balloons()
 

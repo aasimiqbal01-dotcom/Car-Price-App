@@ -1,43 +1,49 @@
-import pandas as pd
 import streamlit as st
-from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestRegressor
+import pandas as pd
+from sklearn.linear_model import LinearRegression
 
-st.title("Car Price Predictor - Showroom App 🚗")
-st.write("Gari ki detail likho, price khud aa jayegi!")
+st.title("🚗 Gari ki detail likho, price khud aa jayegi!")
 
-# Data Load
+# Data load karo
 url = "https://raw.githubusercontent.com/krishnaik06/Car-Price-Prediction/master/car%20data.csv"
 df = pd.read_csv(url)
-df['Car_Age'] = 2020 - df['Year']
-df_model = df.drop(['Car_Name', 'Year'], axis=1)
-df_model = pd.get_dummies(df_model, columns=['Fuel_Type','Selling_type','Transmission'], drop_first=True)
+
+# Sahi column ke naam
+df_model = df[['Year', 'Present_Price', 'Kms_Driven', 'Fuel_Type', 'Seller_Type', 'Transmission', 'Owner', 'Selling_Price']]
+df_model = pd.get_dummies(df_model, columns=['Fuel_Type', 'Seller_Type', 'Transmission'], drop_first=True)
+
 X = df_model.drop('Selling_Price', axis=1)
 y = df_model['Selling_Price']
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-model = RandomForestRegressor(n_estimators=200, random_state=42)
-model.fit(X_train, y_train)
 
-# Inputs
-Present_Price = st.number_input("Nayi Gari ki Price (Lakh me)", value=10.5)
-Driven_kms = st.number_input("Kitni Chali hui hai? (KM)", value=30000)
-Owner = st.number_input("Kitne Owner badle? (0,1,2)", value=0)
-Car_Age = st.number_input("Gari Kitni Purani hai? (Age)", value=5)
-Fuel_Type = st.selectbox("Fuel Type", ["Petrol", "Diesel", "CNG"])
-Selling_type = st.selectbox("Kon Bech Raha hai?", ["Dealer", "Individual"])
-Transmission = st.selectbox("Transmission", ["Manual", "Automatic"])
+model = LinearRegression()
+model.fit(X, y)
 
-if st.button("Price Maloom Karo"):
-    new_car = pd.DataFrame({
-        'Present_Price': [Present_Price],
-        'Driven_kms': [Driven_kms],
-        'Owner': [Owner],
-        'Car_Age': [Car_Age],
-        'Fuel_Type': [Fuel_Type],
-        'Selling_type': [Selling_type],
-        'Transmission': [Transmission]
-    })
-    new_car_encoded = pd.get_dummies(new_car, columns=['Fuel_Type','Selling_type','Transmission'], drop_first=True)
-    new_car_encoded = new_car_encoded.reindex(columns=X.columns, fill_value=0)
-    price = model.predict(new_car_encoded)[0]
-    st.success(f"Is Gari ki Price: {price:.2f} Lakh Rs")
+# User se input
+year = st.number_input("Year (kis saal ki gari hai?)", 2000, 2026, 2018)
+present_price = st.number_input("Present Price (Lakh me, nayi ki price)", 1.0, 100.0, 5.0)
+kms = st.number_input("Kitni chali hui hai? (Kms)", 0, 500000, 30000)
+owner = st.selectbox("Kitne Owner pehle the?", [0, 1, 2, 3])
+fuel = st.selectbox("Fuel Type", ['Petrol', 'Diesel', 'CNG'])
+seller = st.selectbox("Seller Type", ['Dealer', 'Individual'])
+trans = st.selectbox("Transmission", ['Manual', 'Automatic'])
+
+if st.button("Price Batao"):
+    # Input ko same format me badlo jaisa training me tha
+    input_data = {'Year': year, 'Present_Price': present_price, 'Kms_Driven': kms, 'Owner': owner}
+    for col in X.columns:
+        if col not in input_data:
+            input_data[col] = 0
+    
+    if fuel == 'Petrol':
+        if 'Fuel_Type_Petrol' in input_data: input_data['Fuel_Type_Petrol'] = 1
+    if seller == 'Individual':
+        if 'Seller_Type_Individual' in input_data: input_data['Seller_Type_Individual'] = 1
+    if trans == 'Manual':
+        if 'Transmission_Manual' in input_data: input_data['Transmission_Manual'] = 1
+
+    # Order sahi karo
+    final_input = pd.DataFrame([input_data])[X.columns]
+    price = model.predict(final_input)[0]
+    st.success(f"💰 Andaza Price: {price:.2f} Lakh Rupay")
+    st.balloons()
+
